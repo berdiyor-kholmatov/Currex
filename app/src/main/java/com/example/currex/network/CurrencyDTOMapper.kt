@@ -8,29 +8,31 @@ import kotlin.String
 class CurrencyDTOMapper @Inject constructor(): Mapper<CurrencyDTO, Currency> {
     override fun domainToModel(domain: Currency): CurrencyDTO {
         return CurrencyDTO(
-            id = domain.id,
-             Ccy = domain.Ccy,
-         CcyNm_EN = domain.CcyNm_EN,
-         CcyNm_RU = domain.CcyNm_RU,
-         CcyNm_UZ = domain.CcyNm_UZ,
-         CcyNm_UZC = domain.CcyNm_UZC,
-         Rate = domain.Rate,
-         Diff = domain.Diff,
-         Date = domain.Date,
+            code       = domain.code,
+            currency   = domain.currency,
+            date       = domain.date,
+            diff       = domain.diff,
+            flagUrl    = domain.flagUrl,
+            nameEn     = domain.nameEn,
+            nameRu     = domain.nameRu,
+            nameUz     = domain.nameUz,
+            price      = domain.price,
+            trend      = domain.trend
         )
     }
 
     override fun modelToDomain(model: CurrencyDTO): Currency {
         return Currency(
-            id = model.id,
-            Ccy = model.Ccy,
-            CcyNm_EN = model.CcyNm_EN,
-            CcyNm_RU = model.CcyNm_RU,
-            CcyNm_UZ = model.CcyNm_UZ,
-            CcyNm_UZC = model.CcyNm_UZC,
-            Rate = model.Rate,
-            Diff = model.Diff,
-            Date = model.Date,
+            code       = model.code,
+            currency   = model.currency,
+            date       = model.date,
+            diff       = model.diff,
+            flagUrl    = model.flagUrl,
+            nameEn     = model.nameEn,
+            nameRu     = model.nameRu,
+            nameUz     = model.nameUz,
+            price      = model.price,
+            trend      = model.trend
         )
     }
 }

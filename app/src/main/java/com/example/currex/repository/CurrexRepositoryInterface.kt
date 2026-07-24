@@ -1,9 +1,11 @@
 package com.example.currex.repository
 
 import com.example.currex.domain.Currency
+import kotlinx.coroutines.flow.Flow
 
 interface CurrexRepositoryInterface {
 
-    suspend fun getCurrencies(): List<Currency>
+    fun observeCurrencies(): Flow<List<Currency>>
+
 
 }
