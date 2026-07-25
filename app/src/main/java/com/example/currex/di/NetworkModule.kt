@@ -1,7 +1,7 @@
 package com.example.currex.di
 
 import android.content.Context
-import com.example.currex.network.NetworkClient
+import com.example.currex.data.network.NetworkClient
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

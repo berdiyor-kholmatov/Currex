@@ -1,4 +1,4 @@
-package com.example.currex.network
+package com.example.currex.data.network
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body

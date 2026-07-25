@@ -2,16 +2,16 @@ package com.example.currex.repository
 
 import android.util.Log
 import androidx.room.withTransaction
-import com.example.currex.data.CurrencyDao
-import com.example.currex.data.CurrexDatabase
-import com.example.currex.data.DatabaseMapper
-import com.example.currex.data.SyncMetadataDao
-import com.example.currex.data.SyncMetadataEntity
-import com.example.currex.data.SyncResourceType
-import com.example.currex.domain.Currency
-import com.example.currex.network.CurrencyDTO
-import com.example.currex.network.CurrencyDTOMapper
-import com.example.currex.network.NetworkClient
+import com.example.currex.data.database.CurrencyDao
+import com.example.currex.data.database.CurrexDatabase
+import com.example.currex.data.database.mappers.DatabaseMapper
+import com.example.currex.data.database.SyncMetadataDao
+import com.example.currex.data.database.SyncMetadataEntity
+import com.example.currex.data.database.SyncResourceType
+import com.example.currex.domain.models.Currency
+import com.example.currex.data.network.models.CurrencyDTO
+import com.example.currex.data.network.mappers.CurrencyDTOMapper
+import com.example.currex.data.network.NetworkClient
 import io.ktor.util.reflect.typeInfo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneOffset
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
@@ -73,16 +72,19 @@ class CurrexRepository @Inject constructor(
                 Log.e("net", "Error: ${e.message}", e)
             }
 
-
-            if(currencies.isEmpty()) return
-
             database.withTransaction {
                 if (currencies.isNotEmpty()) {
                     currencyDao.deleteNotIn(currencies.map { it.currency })
                 } else {
                     currencyDao.deleteAll()
                 }
-                currencyDao.insert(currencies.map { databaseMapper.domainToModel(networkMapper.modelToDomain(it)) })
+                currencyDao.insert(
+                    currencies.map {
+                        databaseMapper.domainToModel(
+                            networkMapper.modelToDomain(it)
+                        )
+                    }
+                )
                 syncMetadataDao.upsert(
                     SyncMetadataEntity(
                         resourceType = SyncResourceType.CURRENCY_LIST,

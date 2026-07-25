@@ -1,9 +1,8 @@
-package com.example.currex.data
+package com.example.currex.data.database
 
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
-import kotlinx.coroutines.flow.Flow
 
 
 @Dao

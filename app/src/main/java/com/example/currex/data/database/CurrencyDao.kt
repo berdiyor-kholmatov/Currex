@@ -1,11 +1,11 @@
-package com.example.currex.data
+package com.example.currex.data.database
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import com.example.currex.domain.Currency
+import com.example.currex.data.database.models.CurrencyEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
