@@ -1,7 +1,8 @@
 package com.example.currex.data.network
 
 import android.util.Log
-import com.example.currex.data.network.models.BankExchangeOfferDTO
+import com.example.currex.data.network.models.BankAtmDTO
+import com.example.currex.data.network.models.BankBranchDTO
 import com.example.currex.data.network.models.CurrencyChartDTO
 import com.example.currex.data.network.models.CurrencyDTO
 import com.example.currex.data.network.models.CurrencyDetailsDTO
@@ -106,30 +107,100 @@ class NetworkSource @Inject constructor(
         return emptyList()
     }
 
-    override suspend fun getBranches() {
-        TODO("Not yet implemented")
+    override suspend fun getBranches(
+        region: String,
+        bank: String,
+        limit: Int,
+        offset: Int
+    ): List<BankBranchDTO> {
+        try {
+            return networkClient.get(
+                url = "https://currency.nanosoft.uz/api/v1/mobile/branches" +
+                    "?region=$region&bank=$bank&limit=$limit&offset=$offset",
+                headers = emptyMap(),
+                typeInfo = typeInfo<List<BankBranchDTO>>()
+            )
+        } catch (e: Exception) {
+            Log.e("net", "Error: ${e.message}", e)
+        }
+        return emptyList()
     }
 
 
-    override suspend fun getNearestBranches() {
-        TODO("Not yet implemented")
+    override suspend fun getNearestBranches(
+        latitude: Double,
+        longitude: Double,
+        limit: Int
+    ): List<BankBranchDTO> {
+        try {
+            return networkClient.get(
+                url = "https://currency.nanosoft.uz/api/v1/mobile/branches/nearest" +
+                    "?lat=$latitude&lng=$longitude&limit=$limit",
+                headers = emptyMap(),
+                typeInfo = typeInfo<List<BankBranchDTO>>()
+            )
+        } catch (e: Exception) {
+            Log.e("net", "Error: ${e.message}", e)
+        }
+        return emptyList()
     }
 
-    override suspend fun getBranchesById() {
-        TODO("Not yet implemented")
+    override suspend fun getBranchesById(bankId: Int): List<BankBranchDTO> {
+        try {
+            return networkClient.get(
+                url = "https://currency.nanosoft.uz/api/v1/mobile/banks/$bankId/branches",
+                headers = emptyMap(),
+                typeInfo = typeInfo<List<BankBranchDTO>>()
+            )
+        } catch (e: Exception) {
+            Log.e("net", "Error: ${e.message}", e)
+        }
+        return emptyList()
     }
 
-    override suspend fun getAtms() {
-        TODO("Not yet implemented")
+    override suspend fun getAtms(limit: Int, offset: Int): List<BankAtmDTO> {
+        try {
+            return networkClient.get(
+                url = "https://currency.nanosoft.uz/api/v1/mobile/atms" +
+                    "?limit=$limit&offset=$offset",
+                headers = emptyMap(),
+                typeInfo = typeInfo<List<BankAtmDTO>>()
+            )
+        } catch (e: Exception) {
+            Log.e("net", "Error: ${e.message}", e)
+        }
+        return emptyList()
     }
 
-    override suspend fun getAtmsNearest() {
-        TODO("Not yet implemented")
+    override suspend fun getAtmsNearest(
+        latitude: Double,
+        longitude: Double,
+        limit: Int
+    ): List<BankAtmDTO> {
+        try {
+            return networkClient.get(
+                url = "https://currency.nanosoft.uz/api/v1/mobile/atms/nearest" +
+                    "?lat=$latitude&lng=$longitude&limit=$limit",
+                headers = emptyMap(),
+                typeInfo = typeInfo<List<BankAtmDTO>>()
+            )
+        } catch (e: Exception) {
+            Log.e("net", "Error: ${e.message}", e)
+        }
+        return emptyList()
     }
 
-    override suspend fun getAtmsByBankId() {
-        TODO("Not yet implemented")
+    override suspend fun getAtmsByBankId(bankId: Int): List<BankAtmDTO> {
+        try {
+            return networkClient.get(
+                url = "https://currency.nanosoft.uz/api/v1/mobile/banks/$bankId/atms",
+                headers = emptyMap(),
+                typeInfo = typeInfo<List<BankAtmDTO>>()
+            )
+        } catch (e: Exception) {
+            Log.e("net", "Error: ${e.message}", e)
+        }
+        return emptyList()
     }
 }
-
 

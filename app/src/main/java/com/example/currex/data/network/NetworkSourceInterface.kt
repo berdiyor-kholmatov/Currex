@@ -1,6 +1,7 @@
 package com.example.currex.data.network
 
-import com.example.currex.data.network.models.BankExchangeOfferDTO
+import com.example.currex.data.network.models.BankAtmDTO
+import com.example.currex.data.network.models.BankBranchDTO
 import com.example.currex.data.network.models.CurrencyChartDTO
 import com.example.currex.data.network.models.CurrencyDTO
 import com.example.currex.data.network.models.CurrencyDetailsDTO
@@ -19,16 +20,32 @@ suspend fun getTopBanks(currencyList: List<String>) : TopBankExchangeRateDTO//ht
 //input : USD,EUR
 suspend fun getGoldInfo(): List<GoldDTO>//https://currency.nanosoft.uz/api/v1/mobile/gold
 
-    suspend fun getBranches()//https://currency.nanosoft.uz/api/v1/mobile/branches?region=region&bank=banknomi&limit=100&offset=0
+    suspend fun getBranches(
+        region: String = "",
+        bank: String = "",
+        limit: Int = 100,
+        offset: Int = 0
+    ): List<BankBranchDTO>//https://currency.nanosoft.uz/api/v1/mobile/branches?region=region&bank=banknomi&limit=100&offset=0
 
-    suspend fun getNearestBranches()//https://currency.nanosoft.uz/api/v1/mobile/branches/nearest?lat=41.311081&lng=69.240562&limit=10
+    suspend fun getNearestBranches(
+        latitude: Double,
+        longitude: Double,
+        limit: Int = 10
+    ): List<BankBranchDTO>//https://currency.nanosoft.uz/api/v1/mobile/branches/nearest?lat=41.311081&lng=69.240562&limit=10
 
-    suspend fun getBranchesById()//https://currency.nanosoft.uz/api/v1/mobile/banks/1/branches
+    suspend fun getBranchesById(bankId: Int): List<BankBranchDTO>//https://currency.nanosoft.uz/api/v1/mobile/banks/1/branches
 
-    suspend fun getAtms()//https://currency.nanosoft.uz/api/v1/mobile/atms?limit=100&offset=0
+    suspend fun getAtms(
+        limit: Int = 100,
+        offset: Int = 0
+    ): List<BankAtmDTO>//https://currency.nanosoft.uz/api/v1/mobile/atms?limit=100&offset=0
 
-    suspend fun getAtmsNearest()//https://currency.nanosoft.uz/api/v1/mobile/atms/nearest?lat=41.311081&lng=69.240562&limit=10
+    suspend fun getAtmsNearest(
+        latitude: Double,
+        longitude: Double,
+        limit: Int = 10
+    ): List<BankAtmDTO>//https://currency.nanosoft.uz/api/v1/mobile/atms/nearest?lat=41.311081&lng=69.240562&limit=10
 
-    suspend fun getAtmsByBankId()//https://currency.nanosoft.uz/api/v1/mobile/banks/2/atms
+    suspend fun getAtmsByBankId(bankId: Int): List<BankAtmDTO>//https://currency.nanosoft.uz/api/v1/mobile/banks/2/atms
 
 }
