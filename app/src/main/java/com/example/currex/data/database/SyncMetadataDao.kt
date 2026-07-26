@@ -3,6 +3,8 @@ package com.example.currex.data.database
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
+import com.example.currex.data.database.models.SyncMetadataEntity
+import com.example.currex.data.database.models.SyncResourceType
 
 
 @Dao

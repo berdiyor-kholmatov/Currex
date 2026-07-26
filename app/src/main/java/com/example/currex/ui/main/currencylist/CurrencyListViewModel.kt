@@ -4,8 +4,7 @@ import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.currex.repository.CurrexRepository
-import com.example.currex.repository.CurrexRepositoryInterface
+import com.example.currex.repository.CurrencyRepositoryInterface
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,7 +15,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CurrencyListViewModel @Inject constructor(
-    private val repository: CurrexRepositoryInterface
+    private val repository: CurrencyRepositoryInterface
 ): ViewModel() {
     private val _state = MutableStateFlow(CurrencyListState()).also {
         viewModelScope.launch {

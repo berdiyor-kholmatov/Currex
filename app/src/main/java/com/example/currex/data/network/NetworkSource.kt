@@ -31,7 +31,9 @@ class NetworkSource @Inject constructor(
         return emptyList()
     }
 
-    override suspend fun getCurrencyDetail(currency: String ,range: String) : CurrencyDetailsDTO {
+    override suspend fun getCurrencyDetail(
+        currency: String ,range: String
+    ) : CurrencyDetailsDTO {
         try {
             val currencyDetail = networkClient.get<CurrencyDetailsDTO>(
                 url = "https://currency.nanosoft.uz/api/v1/mobile/currencies/${currency}?range=${range}",

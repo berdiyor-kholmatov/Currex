@@ -1,4 +1,4 @@
-package com.example.currex.data.database
+package com.example.currex.data.database.models
 
 import androidx.room.Entity
 import java.time.Instant

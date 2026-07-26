@@ -12,13 +12,13 @@ interface NetworkSourceInterface {
 
     suspend fun getCurrencyList(): List<CurrencyDTO>//https://currency.nanosoft.uz/api/v1/mobile/currencies?limit=100&offset=0
 
-    suspend fun getCurrencyDetail(currency: String ,range: String): CurrencyDetailsDTO//https://currency.nanosoft.uz/api/v1/mobile/currencies/USD?range=all
-//
-suspend fun getCurrencyChart(currency: String ,range: String) : CurrencyChartDTO//https://currency.nanosoft.uz/api/v1/mobile/currencies/USD/chart?range=all
-//Chart davri. Qabul qilinadigan qiymatlar: week|1w|7d, month|1m|30d, 6m|6month|180d, 1y|year|365d, all. Noma'lum qiymat all deb qabul qilinadi.
-suspend fun getTopBanks(currencyList: List<String>) : TopBankExchangeRateDTO//https://currency.nanosoft.uz/api/v1/mobile/top-banks?currencies=USD%2CEUR
-//input : USD,EUR
-suspend fun getGoldInfo(): List<GoldDTO>//https://currency.nanosoft.uz/api/v1/mobile/gold
+    suspend fun getCurrencyDetail(currency: String ,range: String = "100"): CurrencyDetailsDTO//https://currency.nanosoft.uz/api/v1/mobile/currencies/USD?range=all
+
+    suspend fun getCurrencyChart(currency: String ,range: String) : CurrencyChartDTO//https://currency.nanosoft.uz/api/v1/mobile/currencies/USD/chart?range=all
+    //Chart davri. Qabul qilinadigan qiymatlar: week|1w|7d, month|1m|30d, 6m|6month|180d, 1y|year|365d, all. Noma'lum qiymat all deb qabul qilinadi.
+    suspend fun getTopBanks(currencyList: List<String>) : TopBankExchangeRateDTO//https://currency.nanosoft.uz/api/v1/mobile/top-banks?currencies=USD%2CEUR
+    //input : USD,EUR
+    suspend fun getGoldInfo(): List<GoldDTO>//https://currency.nanosoft.uz/api/v1/mobile/gold
 
     suspend fun getBranches(
         region: String = "",

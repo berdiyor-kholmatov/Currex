@@ -3,6 +3,7 @@ package com.example.currex.di
 import android.content.Context
 import androidx.room.Room
 import com.example.currex.data.database.CurrencyDao
+import com.example.currex.data.database.CurrencyDetailDao
 import com.example.currex.data.database.CurrexDatabase
 import com.example.currex.data.database.SyncMetadataDao
 import dagger.Module
@@ -27,6 +28,8 @@ object DatabaseModule {
 
     @Provides
     fun provideCurrencyDao(database: CurrexDatabase): CurrencyDao = database.getCurrencyDao()
+    @Provides
+    fun provideCurrencyDetailDao(database: CurrexDatabase): CurrencyDetailDao = database.getCurrencyDetailDao()
     @Provides
     fun provideSyncMetadata(database: CurrexDatabase): SyncMetadataDao = database.getSyncMetadataDao()
 
