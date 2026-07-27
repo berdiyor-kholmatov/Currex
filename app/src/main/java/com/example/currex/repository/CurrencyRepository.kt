@@ -235,7 +235,7 @@ fun latestRequiredCheckpoint(now: Instant): Instant {
         .toInstant(ZoneOffset.UTC)
 
     val todayAt14 = utcDate
-        .atTime(7, 33)
+        .atTime(9, 0)
         .toInstant(ZoneOffset.UTC)
 
     return when {
