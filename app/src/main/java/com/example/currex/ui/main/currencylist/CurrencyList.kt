@@ -23,8 +23,8 @@ fun CurrencyList(
     ) {
         items(state.currencies){ currency ->
 
-            Text(currency.Ccy)
-            Text(currency.Rate)
+            Text(currency.currency)
+            Text(currency.price.toString())
 
             HorizontalDivider(
                 thickness = 1.dp,

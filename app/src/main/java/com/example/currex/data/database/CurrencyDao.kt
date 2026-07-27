@@ -25,4 +25,7 @@ interface CurrencyDao{
     @Query("SELECT * FROM currencies")
     fun observeCurrencies() : Flow<List<CurrencyEntity>>
 
+    @Query("SELECT COUNT(*) FROM currencies WHERE currencyId != ''")
+    suspend fun countCurrencies(): Int
+
 }

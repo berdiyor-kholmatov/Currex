@@ -6,6 +6,7 @@ import com.example.currex.data.network.models.BankBranchDTO
 import com.example.currex.data.network.models.CurrencyChartDTO
 import com.example.currex.data.network.models.CurrencyDTO
 import com.example.currex.data.network.models.CurrencyDetailsDTO
+import com.example.currex.data.network.models.CurrencyListDTO
 import com.example.currex.data.network.models.GoldDTO
 import com.example.currex.data.network.models.TopBankExchangeRateDTO
 import io.ktor.util.reflect.typeInfo
@@ -17,13 +18,13 @@ class NetworkSource @Inject constructor(
 ): NetworkSourceInterface {
     override suspend fun getCurrencyList() : List<CurrencyDTO>{
         try {
-            val currencies = networkClient.get<List<CurrencyDTO>>(
+            val currencies = networkClient.get<CurrencyListDTO>(
                 url = "https://currency.nanosoft.uz/api/v1/mobile/currencies?limit=100&offset=0",
                 headers = emptyMap(),
-                typeInfo = typeInfo<List<CurrencyDTO>>()
+                typeInfo = typeInfo<CurrencyListDTO>()
             )
 
-            return currencies
+            return currencies.items
 
         } catch (e: Exception) {
             Log.e("net", "Error: ${e.message}", e)

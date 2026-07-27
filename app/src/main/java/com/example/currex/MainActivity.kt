@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.currex.ui.main.currencylist.CurrencyList
 import com.example.currex.ui.main.currencylist.CurrencyListViewModel
@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             CurrexTheme {
                 val currencyListViewModel: CurrencyListViewModel = hiltViewModel()
-                val state by currencyListViewModel.state.collectAsState()
+                val state by currencyListViewModel.state.collectAsStateWithLifecycle()
 
                 CurrencyList(
                     state = state,

@@ -1,6 +1,7 @@
 package com.example.currex.ui.main.currencylist
 
 import android.util.Log
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,21 +18,21 @@ import javax.inject.Inject
 class CurrencyListViewModel @Inject constructor(
     private val repository: CurrencyRepositoryInterface
 ): ViewModel() {
-    private val _state = MutableStateFlow(CurrencyListState()).also {
-        viewModelScope.launch {
-
-            val currencies = repository.getCurrencies()
-            Log.d("ddd", currencies.toString())
-            it.update { currencyList ->
-                currencyList.copy(
-                    currencies = currencies
-                )
-            }
-        }
-    }
+    private val _state = MutableStateFlow(CurrencyListState())
     val state = _state.asStateFlow()
 
+    init {
+        viewModelScope.launch {
+            repository.observeCurrencies().collect { currencies ->
+                _state.update {
+                    it.copy(currencies = currencies)
+                }
+            }
 
+        }
+
+
+    }
     fun onIntent(intent: CurrencyListIntent) {
 
     }

@@ -1,23 +1,22 @@
 package com.example.currex.data.database.mappers
 
-import com.example.currex.data.database.models.CurrencyDetailsEntity
+import com.example.currex.data.database.models.CurrencyDetailsRelation
 import com.example.currex.domain.Mapper
 import com.example.currex.domain.models.CurrencyDetails
+import javax.inject.Inject
 
-class CurrencyDetailsDatabaseMapper(
+class CurrencyDetailsDatabaseMapper @Inject constructor(
     private val currencyMapper: CurrencyDatabaseMapper,
-    private val pointMapper: CurrencyChartPointDatabaseMapper,
     private val offerMapper: BankExchangeOfferDatabaseMapper
-) : Mapper<CurrencyDetailsEntity, CurrencyDetails> {
-    override fun domainToModel(domain: CurrencyDetails) = CurrencyDetailsEntity(
-        currencyId = domain.currency.currency,
+) : Mapper<CurrencyDetailsRelation, CurrencyDetails> {
+    override fun domainToModel(domain: CurrencyDetails) = CurrencyDetailsRelation(
         currency = currencyMapper.domainToModel(domain.currency),
-        chart = domain.chart.map(pointMapper::domainToModel),
         banks = domain.banks.map(offerMapper::domainToModel)
     )
-    override fun modelToDomain(model: CurrencyDetailsEntity) = CurrencyDetails(
+
+    override fun modelToDomain(model: CurrencyDetailsRelation) = CurrencyDetails(
         currency = currencyMapper.modelToDomain(model.currency),
-        chart = model.chart.map(pointMapper::modelToDomain),
+        chart = emptyList(),
         banks = model.banks.map(offerMapper::modelToDomain)
     )
 }

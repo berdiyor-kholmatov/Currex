@@ -4,26 +4,27 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
-import com.example.currex.data.database.models.CurrencyDetailsEntity
+import androidx.room.Transaction
+import com.example.currex.data.database.models.BankExchangeOfferEntity
+import com.example.currex.data.database.models.CurrencyDetailsRelation
 import com.example.currex.data.database.models.CurrencyEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface CurrencyDetailDao{
+interface CurrencyDetailDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(currency : CurrencyDetailsEntity)
+    suspend fun insertCurrency(currency: CurrencyEntity)
 
-    @Update(onConflict = OnConflictStrategy.ABORT)
-    suspend fun update(currency : CurrencyDetailsEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertBanks(banks: List<BankExchangeOfferEntity>)
 
-    @Query("DELETE FROM currencyDetail")
-    suspend fun deleteAll()
+    @Query("DELETE FROM bank_exchange_offers")
+    suspend fun deleteAllBanks()
 
-    @Query("DELETE FROM currencyDetail WHERE currencyId = :currencyId")
-    suspend fun deleteByCurrencyId(currencyId: String)
+    @Query("DELETE FROM bank_exchange_offers WHERE currencyId = :currencyId")
+    suspend fun deleteBanksByCurrencyId(currencyId: String)
 
-    @Query("SELECT * FROM currencyDetail WHERE currencyId = :currencyId")
-    fun observeById(currencyId: String) : Flow<CurrencyDetailsEntity>
-
+    @Transaction
+    @Query("SELECT * FROM currencies WHERE currencyId = :currencyId")
+    fun observeById(currencyId: String): Flow<CurrencyDetailsRelation>
 }

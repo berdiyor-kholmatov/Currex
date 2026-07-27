@@ -3,7 +3,9 @@ package com.example.currex.data.database.mappers
 import com.example.currex.domain.Mapper
 import com.example.currex.domain.models.BankExchangeOffer
 import com.example.currex.data.database.models.BankExchangeOfferEntity
-class BankExchangeOfferDatabaseMapper : Mapper<BankExchangeOfferEntity, BankExchangeOffer> {
+import javax.inject.Inject
+
+class BankExchangeOfferDatabaseMapper @Inject constructor() : Mapper<BankExchangeOfferEntity, BankExchangeOffer> {
     override fun domainToModel(domain: BankExchangeOffer) = BankExchangeOfferEntity(
             bankId = domain.bankId,
             bankName = domain.bankName,

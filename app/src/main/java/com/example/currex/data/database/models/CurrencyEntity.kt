@@ -9,7 +9,7 @@ data class CurrencyEntity(
     @PrimaryKey(autoGenerate = false)
     val currencyId: String = "",
     val date: String = "",
-    val diff: Int = 0,
+    val diff: Double = 0.0,
     val flagUrl: String = "",
     val nameEn: String = "",
     val nameRu: String = "",

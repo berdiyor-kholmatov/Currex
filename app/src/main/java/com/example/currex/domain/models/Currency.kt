@@ -4,7 +4,7 @@ data class Currency(
     val code: String = "",
     val currency: String = "",
     val date: String = "",
-    val diff: Int = 0,
+    val diff: Double = 0.0,
     val flagUrl: String = "",
     val nameEn: String = "",
     val nameRu: String = "",

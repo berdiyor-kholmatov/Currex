@@ -3,8 +3,9 @@ package com.example.currex.data.database.mappers
 import com.example.currex.data.database.models.CurrencyEntity
 import com.example.currex.domain.Mapper
 import com.example.currex.domain.models.Currency
+import javax.inject.Inject
 
-class CurrencyDatabaseMapper : Mapper<CurrencyEntity, Currency> {
+class CurrencyDatabaseMapper @Inject constructor() : Mapper<CurrencyEntity, Currency> {
     override fun domainToModel(domain: Currency): CurrencyEntity {
         return CurrencyEntity(
             code = domain.code,

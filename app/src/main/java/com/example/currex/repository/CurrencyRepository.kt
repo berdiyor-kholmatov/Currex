@@ -103,7 +103,10 @@ class CurrencyRepository @Inject constructor(
             type = type,
             key = key
         )
-        if (shouldUpdate(lastTimeSynced?.lastSuccessfulSyncAt)) {
+        val cacheIsEmpty = type == SyncResourceType.CURRENCY_LIST &&
+                currencyDao.countCurrencies() == 0
+
+        if (cacheIsEmpty || shouldUpdate(lastTimeSynced?.lastSuccessfulSyncAt)) {
 
             when(type){
                 SyncResourceType.CURRENCY_LIST->{
@@ -123,16 +126,17 @@ class CurrencyRepository @Inject constructor(
 
         try {
             currencies = networkSource.getCurrencyList()
+            Log.d("network", "syncCurrencyList: $currencies")
         } catch (e: Exception) {
             Log.e("net", "Error: ${e.message}", e)
         }
 
         database.withTransaction {
-            if (currencies.isNotEmpty()) {
-                currencyDao.deleteNotIn(currencies.map { it.currency })
-            } else {
-                currencyDao.deleteAll()
+            if (currencies.isEmpty()) {
+                return@withTransaction
             }
+
+            currencyDao.deleteNotIn(currencies.map { it.currency })
             currencyDao.insert(
                 currencies.map {
                     currencyListMapper.domainToModel(
@@ -160,10 +164,17 @@ class CurrencyRepository @Inject constructor(
         }
 
         database.withTransaction {
-            currencyDetailDao.insert(
-                currencyDetailDatabaseMapper.domainToModel(
-                    currencyDetailNetworkMapper.modelToDomain(currency)
-                )
+            val detail = currencyDetailDatabaseMapper.domainToModel(
+                currencyDetailNetworkMapper.modelToDomain(currency)
+            )
+            val currencyId = detail.currency.currencyId
+
+            currencyDetailDao.insertCurrency(detail.currency)
+            currencyDetailDao.deleteBanksByCurrencyId(currencyId)
+            currencyDetailDao.insertBanks(
+                detail.banks.map { bank ->
+                    bank.copy(currencyId = currencyId)
+                }
             )
             syncMetadataDao.upsert(
                 SyncMetadataEntity(
