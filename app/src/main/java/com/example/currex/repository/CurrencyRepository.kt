@@ -107,7 +107,7 @@ class CurrencyRepository @Inject constructor(
                 currencyDao.countCurrencies() == 0
 
         if (cacheIsEmpty || shouldUpdate(lastTimeSynced?.lastSuccessfulSyncAt)) {
-
+        Log.d("update", "updated $key")
             when(type){
                 SyncResourceType.CURRENCY_LIST->{
                     syncCurrencyList()
@@ -201,6 +201,19 @@ class CurrencyRepository @Inject constructor(
             return emptyList()
         }
     }
+
+    override suspend fun refreshCurrencyList() {
+        try {
+            refreshCurrenciesIfStale(
+                key = "ALL", type = SyncResourceType.CURRENCY_LIST
+            )
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            // Старый кэш продолжит отображаться.
+            // Ошибку можно отправить через отдельный Flow.
+        }
+    }
 }
 
 fun shouldUpdate(
@@ -218,11 +231,11 @@ fun latestRequiredCheckpoint(now: Instant): Instant {
     val utcDate = now.atZone(ZoneOffset.UTC).toLocalDate()
 
     val todayAt10 = utcDate
-        .atTime(10, 0)
+        .atTime(5, 0)
         .toInstant(ZoneOffset.UTC)
 
     val todayAt14 = utcDate
-        .atTime(14, 0)
+        .atTime(7, 33)
         .toInstant(ZoneOffset.UTC)
 
     return when {

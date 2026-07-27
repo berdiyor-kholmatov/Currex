@@ -21,4 +21,6 @@ interface CurrencyRepositoryInterface {
     ): CurrencyChart
 
     suspend fun getCurrencies(): List<Currency>
+
+    suspend fun refreshCurrencyList()
 }
