@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 data class CurrencyEntity(
     val code: String = "",
     @PrimaryKey(autoGenerate = false)
+
     val currencyId: String = "",
     val date: String = "",
     val diff: Double = 0.0,
