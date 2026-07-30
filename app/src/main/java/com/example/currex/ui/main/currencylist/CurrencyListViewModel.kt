@@ -1,8 +1,5 @@
 package com.example.currex.ui.main.currencylist
 
-import android.util.Log
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.currex.repository.CurrencyRepositoryInterface
@@ -20,7 +17,7 @@ import kotlin.time.Duration.Companion.minutes
 @HiltViewModel
 class CurrencyListViewModel @Inject constructor(
     private val repository: CurrencyRepositoryInterface
-): ViewModel() {
+) : ViewModel() {
     private val _state = MutableStateFlow(CurrencyListState())
     val state = _state.asStateFlow()
 
@@ -35,16 +32,50 @@ class CurrencyListViewModel @Inject constructor(
         }
         refresh()
     }
-    fun onIntent(intent: CurrencyListIntent) {
 
+    fun onIntent(intent: CurrencyListIntent) {
+        when (intent) {
+            is CurrencyListIntent.SearchChanged -> {
+                _state.update { state ->
+                    state.copy(searchQuery = intent.query)
+                }
+            }
+
+            is CurrencyListIntent.CurrencyPressed -> {
+                // TODO: Navigate to currency detail screen.
+            }
+
+            CurrencyListIntent.RefreshPressed,
+            CurrencyListIntent.RetryPressed -> {
+                refreshOnce()
+            }
+        }
     }
-    fun refresh(){
+
+    fun refresh() {
         viewModelScope.launch {
-            while(isActive){
+            while (isActive) {
                 delay(5.minutes)
                 repository.refreshCurrencyList()
             }
         }
     }
 
+    private fun refreshOnce() {
+        viewModelScope.launch {
+            _state.update { state ->
+                state.copy(isLoading = true, errorMessage = null)
+            }
+            runCatching {
+                repository.refreshCurrencyList()
+            }.onFailure { throwable ->
+                _state.update { state ->
+                    state.copy(errorMessage = throwable.message ?: "Something went wrong")
+                }
+            }
+            _state.update { state ->
+                state.copy(isLoading = false)
+            }
+        }
+    }
 }

@@ -1,0 +1,218 @@
+package com.example.currex.ui.main.currencylist
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Text
+import coil3.compose.AsyncImage
+import com.example.currex.domain.models.Currency
+import java.util.Locale
+
+@Composable
+fun CurrencyListContent(
+    modifier: Modifier,
+    state: CurrencyListState,
+    onIntent: (CurrencyListIntent) -> Unit
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(
+            items = state.filteredCurrencies,
+            key = { currency -> currency.currency },
+        ) { currency ->
+            CurrencyListItem(
+                currency = currency,
+                onClick = {
+                    onIntent(CurrencyListIntent.CurrencyPressed(currency.currency))
+                },
+            )
+        }
+    }
+}
+
+@Composable
+fun CurrencyListItem(
+    onClick: () -> Unit,
+    currency: Currency,
+    modifier: Modifier = Modifier,
+) {
+    ElevatedCard(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        elevation = CardDefaults.elevatedCardElevation(
+            defaultElevation = 3.dp,
+            pressedElevation = 1.dp,
+            focusedElevation = 4.dp,
+            hoveredElevation = 4.dp,
+        ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CurrencyFlag(
+                currency = currency,
+            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = currency.displayName(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = currency.code.ifBlank { currency.currency },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = currency.price.asRateText(),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.End,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = currency.diff.asDiffText(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = currency.diff.diffColor(),
+                    textAlign = TextAlign.End,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CurrencyFlag(
+    currency: Currency,
+) {
+    val code = currency.currency.ifBlank { currency.code }
+
+    Surface(
+        modifier = Modifier.size(width = 56.dp, height = 44.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = RoundedCornerShape(8.dp),
+    ) {
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = code.take(3).uppercase(Locale.US),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            AsyncImage(
+                model = currency.resolvedFlagUrl(),
+                contentDescription = "${code.uppercase(Locale.US)} flag",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .matchParentSize()
+                    .clip(RoundedCornerShape(8.dp)),
+            )
+        }
+    }
+}
+
+private fun Currency.displayName(): String {
+    return nameEn.ifBlank {
+        nameUz.ifBlank {
+            nameRu.ifBlank {
+                code.ifBlank { currency }
+            }
+        }
+    }
+}
+
+private fun Currency.resolvedFlagUrl(): String {
+    val rawUrl = flagUrl.ifBlank {
+        "/static/flags/${currency.ifBlank { code }.lowercase(Locale.US)}.webp"
+    }
+
+    return when {
+        rawUrl.startsWith("http://") || rawUrl.startsWith("https://") -> rawUrl
+        rawUrl.startsWith("/") -> "https://currency.nanosoft.uz$rawUrl"
+        else -> "https://currency.nanosoft.uz/$rawUrl"
+    }
+}
+
+private fun Double.asRateText(): String {
+    return if (this == 0.0) {
+        "-"
+    } else {
+        String.format(Locale.US, "%,.2f", this)
+    }
+}
+
+private fun Double.asDiffText(): String {
+    return when {
+        this > 0.0 -> "+${String.format(Locale.US, "%.2f", this)}"
+        this < 0.0 -> String.format(Locale.US, "%.2f", this)
+        else -> "0.00"
+    }
+}
+
+@Composable
+private fun Double.diffColor() = when {
+    this > 0.0 -> MaterialTheme.colorScheme.primary
+    this < 0.0 -> MaterialTheme.colorScheme.error
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
+}
