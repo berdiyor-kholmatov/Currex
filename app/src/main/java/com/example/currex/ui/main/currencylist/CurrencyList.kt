@@ -201,17 +201,6 @@ private fun CurrencyListEmpty(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Surface(
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            shape = MaterialTheme.shapes.medium,
-        ) {
-            Text(
-                text = "CUR",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
-            )
-        }
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,

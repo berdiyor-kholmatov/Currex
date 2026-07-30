@@ -42,7 +42,7 @@ class CurrencyListViewModel @Inject constructor(
             }
 
             is CurrencyListIntent.CurrencyPressed -> {
-                // TODO: Navigate to currency detail screen.
+                // TODO: Navigate to currency details screen
             }
 
             CurrencyListIntent.RefreshPressed,
