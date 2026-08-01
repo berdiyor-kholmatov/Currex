@@ -1,4 +1,4 @@
-package com.example.compose
+package com.example.currex.ui.theme
 import androidx.compose.ui.graphics.Color
 
 val primaryLight = Color(0xFF3E6A00)

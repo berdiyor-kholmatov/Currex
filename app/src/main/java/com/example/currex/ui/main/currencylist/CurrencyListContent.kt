@@ -141,12 +141,12 @@ fun CurrencyListItem(
 private fun CurrencyFlag(
     currency: Currency,
 ) {
-    val code = currency.currency.ifBlank { currency.code }
+    val code = currency.currency
 
     Surface(
         modifier = Modifier.size(width = 56.dp, height = 44.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         shape = RoundedCornerShape(8.dp),
     ) {
         Box(
@@ -173,24 +173,24 @@ private fun CurrencyFlag(
 }
 
 private fun Currency.displayName(): String {
-    return nameEn.ifBlank {
-        nameUz.ifBlank {
-            nameRu.ifBlank {
-                code.ifBlank { currency }
-            }
-        }
-    }
+    if (nameEn.isNotBlank()) return nameEn
+    if (nameUz.isNotBlank()) return nameUz
+    if (nameRu.isNotBlank()) return nameRu
+    if (code.isNotBlank()) return code
+    return currency
 }
 
 private fun Currency.resolvedFlagUrl(): String {
-    val rawUrl = flagUrl.ifBlank {
-        "/static/flags/${currency.ifBlank { code }.lowercase(Locale.US)}.webp"
+    val baseURL = "https://currency.nanosoft.uz"
+
+    val path = flagUrl.ifBlank {
+        "/static/flags/${currency.lowercase(Locale.US)}.webp"
     }
 
     return when {
-        rawUrl.startsWith("http://") || rawUrl.startsWith("https://") -> rawUrl
-        rawUrl.startsWith("/") -> "https://currency.nanosoft.uz$rawUrl"
-        else -> "https://currency.nanosoft.uz/$rawUrl"
+        path.startsWith("http://") || path.startsWith("https://") -> path
+        path.startsWith("/") -> baseURL + path
+        else -> "$baseURL/$path"
     }
 }
 
@@ -212,7 +212,7 @@ private fun Double.asDiffText(): String {
 
 @Composable
 private fun Double.diffColor() = when {
-    this > 0.0 -> MaterialTheme.colorScheme.primary
+    this > 0.0 -> MaterialTheme.colorScheme.tertiary
     this < 0.0 -> MaterialTheme.colorScheme.error
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }

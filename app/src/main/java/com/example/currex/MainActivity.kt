@@ -7,7 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import com.example.compose.AppTheme
+import com.example.currex.ui.theme.AppTheme
 import com.example.currex.ui.main.currencylist.CurrencyList
 import com.example.currex.ui.main.currencylist.CurrencyListViewModel
 import dagger.hilt.android.AndroidEntryPoint
