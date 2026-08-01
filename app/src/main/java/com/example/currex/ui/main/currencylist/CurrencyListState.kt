@@ -7,6 +7,7 @@ data class CurrencyListState(
     val searchQuery: String = "",
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
+    val refreshing: Boolean = false,
 ) {
     val filteredCurrencies: List<Currency>
         get() {

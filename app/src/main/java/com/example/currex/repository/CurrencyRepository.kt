@@ -214,6 +214,10 @@ class CurrencyRepository @Inject constructor(
             // Ошибку можно отправить через отдельный Flow.
         }
     }
+
+    override suspend fun refreshCurrencyManual() {
+        syncCurrencyList()
+    }
 }
 
 fun shouldUpdate(

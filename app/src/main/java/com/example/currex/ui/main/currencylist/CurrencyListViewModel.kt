@@ -45,6 +45,18 @@ class CurrencyListViewModel @Inject constructor(
                 // TODO: Navigate to currency details screen
             }
 
+            is CurrencyListIntent.RefreshPulled -> {
+                viewModelScope.launch {
+                    _state.update { state ->
+                        state.copy(refreshing = true)
+                    }
+                    refreshOnce()
+                    _state.update { state ->
+                        state.copy(refreshing = false)
+                    }
+                }
+            }
+
             CurrencyListIntent.RefreshPressed,
             CurrencyListIntent.RetryPressed -> {
                 refreshOnce()
@@ -67,7 +79,7 @@ class CurrencyListViewModel @Inject constructor(
                 state.copy(isLoading = true, errorMessage = null)
             }
             runCatching {
-                repository.refreshCurrencyList()
+                repository.refreshCurrencyManual()
             }.onFailure { throwable ->
                 _state.update { state ->
                     state.copy(errorMessage = throwable.message ?: "Something went wrong")

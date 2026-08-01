@@ -28,8 +28,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import coil3.compose.AsyncImage
 import com.example.currex.domain.models.Currency
+import io.ktor.websocket.Frame
 import java.util.Locale
 
 @Composable
@@ -38,23 +40,23 @@ fun CurrencyListContent(
     state: CurrencyListState,
     onIntent: (CurrencyListIntent) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        items(
-            items = state.filteredCurrencies,
-            key = { currency -> currency.currency },
-        ) { currency ->
-            CurrencyListItem(
-                currency = currency,
-                onClick = {
-                    onIntent(CurrencyListIntent.CurrencyPressed(currency.currency))
-                },
-            )
+        LazyColumn(
+            modifier = modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            items(
+                items = state.filteredCurrencies,
+                key = { currency -> currency.currency },
+            ) { currency ->
+                CurrencyListItem(
+                    currency = currency,
+                    onClick = {
+                        onIntent(CurrencyListIntent.CurrencyPressed(currency.currency))
+                    },
+                )
+            }
         }
-    }
 }
 
 @Composable
