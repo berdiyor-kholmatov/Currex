@@ -3,6 +3,9 @@ package com.example.currex.ui.main.currencydetail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.currex.repository.CurrencyRepositoryInterface
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,10 +13,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-@HiltViewModel
-class CurrencyDetailViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = CurrencyDetailViewModel.Factory::class)
+class CurrencyDetailViewModel @AssistedInject constructor(
     private val repository: CurrencyRepositoryInterface,
-//    private val currency: String
+    @Assisted val currency: String,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<CurrencyDetailState>(CurrencyDetailState())
@@ -32,6 +35,15 @@ class CurrencyDetailViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun onIntent(intent: CurrencyDetailIntent) {
+
+    }
+
+    @AssistedFactory
+    interface Factory {
+        fun create(currency: String): CurrencyDetailViewModel
     }
 
 }

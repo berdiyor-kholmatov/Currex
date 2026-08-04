@@ -26,12 +26,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import coil3.compose.AsyncImage
 import com.example.currex.domain.models.Currency
-import io.ktor.websocket.Frame
+import com.example.currex.ui.theme.AppTheme
 import java.util.Locale
 
 @Composable
@@ -217,4 +217,40 @@ private fun Double.diffColor() = when {
     this > 0.0 -> MaterialTheme.colorScheme.tertiary
     this < 0.0 -> MaterialTheme.colorScheme.error
     else -> MaterialTheme.colorScheme.onSurfaceVariant
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CurrencyListContentPreview() {
+    AppTheme {
+        CurrencyListContent(
+            modifier = Modifier,
+            state = CurrencyListState(
+                currencies = listOf(
+                    Currency(
+                        code = "USD",
+                        currency = "USD",
+                        diff = 18.42,
+                        nameEn = "US Dollar",
+                        price = 12648.77,
+                    ),
+                    Currency(
+                        code = "EUR",
+                        currency = "EUR",
+                        diff = -32.15,
+                        nameEn = "Euro",
+                        price = 14721.44,
+                    ),
+                    Currency(
+                        code = "GBP",
+                        currency = "GBP",
+                        diff = 6.05,
+                        nameEn = "Pound Sterling",
+                        price = 16880.12,
+                    ),
+                ),
+            ),
+            onIntent = {},
+        )
+    }
 }

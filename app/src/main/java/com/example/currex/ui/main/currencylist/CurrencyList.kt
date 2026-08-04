@@ -19,17 +19,34 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.currex.domain.models.Currency
+import com.example.currex.ui.theme.AppTheme
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.Flow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CurrencyList(
+    effect: Flow<CurrencyListEffect>,
     state: CurrencyListState,
     onIntent: (CurrencyListIntent) -> Unit,
+    onCurrencyClick: (currency: String) -> Unit,
 ) {
+    LaunchedEffect(Unit) {
+        effect.collect {
+            when (it) {
+                is CurrencyListEffect.NavigateToCurrencyDetail -> {
+                    onCurrencyClick(it.currency)
+                }
+            }
+        }
+    }
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -222,6 +239,43 @@ private fun CurrencyListEmpty(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CurrencyListPreview() {
+    AppTheme {
+        CurrencyList(
+            effect = emptyFlow(),
+            state = CurrencyListState(
+                currencies = listOf(
+                    Currency(
+                        code = "USD",
+                        currency = "USD",
+                        diff = 18.42,
+                        nameEn = "US Dollar",
+                        price = 12648.77,
+                    ),
+                    Currency(
+                        code = "EUR",
+                        currency = "EUR",
+                        diff = -32.15,
+                        nameEn = "Euro",
+                        price = 14721.44,
+                    ),
+                    Currency(
+                        code = "GBP",
+                        currency = "GBP",
+                        diff = 6.05,
+                        nameEn = "Pound Sterling",
+                        price = 16880.12,
+                    ),
+                ),
+            ),
+            onIntent = {},
+            onCurrencyClick = {},
         )
     }
 }

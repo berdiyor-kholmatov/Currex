@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.currex.repository.CurrencyRepositoryInterface
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -20,6 +22,8 @@ class CurrencyListViewModel @Inject constructor(
 ) : ViewModel() {
     private val _state = MutableStateFlow(CurrencyListState())
     val state = _state.asStateFlow()
+    private val _effect = MutableSharedFlow<CurrencyListEffect>()
+    val effect = _effect.asSharedFlow()
 
     init {
         viewModelScope.launch {
@@ -42,7 +46,9 @@ class CurrencyListViewModel @Inject constructor(
             }
 
             is CurrencyListIntent.CurrencyPressed -> {
-                // TODO: Navigate to currency details screen
+                viewModelScope.launch {
+                    _effect.emit(CurrencyListEffect.NavigateToCurrencyDetail(intent.code))
+                }
             }
 
             is CurrencyListIntent.RefreshPulled -> {

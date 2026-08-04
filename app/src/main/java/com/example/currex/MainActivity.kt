@@ -10,6 +10,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.currex.ui.theme.AppTheme
 import com.example.currex.ui.main.currencylist.CurrencyList
 import com.example.currex.ui.main.currencylist.CurrencyListViewModel
+import com.example.currex.ui.main.navigation.NavigationRoot
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -22,11 +23,7 @@ class MainActivity : ComponentActivity() {
                 val currencyListViewModel: CurrencyListViewModel = hiltViewModel()
                 val state by currencyListViewModel.state.collectAsStateWithLifecycle()
 
-                CurrencyList(
-                    state = state,
-                    onIntent = currencyListViewModel::onIntent
-                )
-
+                NavigationRoot()
             }
         }
     }
