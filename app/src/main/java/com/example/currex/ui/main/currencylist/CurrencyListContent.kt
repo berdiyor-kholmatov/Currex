@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -38,13 +39,20 @@ import java.util.Locale
 fun CurrencyListContent(
     modifier: Modifier,
     state: CurrencyListState,
-    onIntent: (CurrencyListIntent) -> Unit
+    onIntent: (CurrencyListIntent) -> Unit,
+    onCurrencyClick: (currency: String) -> Unit,
 ) {
+        val listState = rememberLazyListState()
+
         LazyColumn(
             modifier = modifier.fillMaxWidth(),
+            state = listState,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            item {
+
+            }
             items(
                 items = state.filteredCurrencies,
                 key = { currency -> currency.currency },
@@ -52,7 +60,7 @@ fun CurrencyListContent(
                 CurrencyListItem(
                     currency = currency,
                     onClick = {
-                        onIntent(CurrencyListIntent.CurrencyPressed(currency.currency))
+                        onCurrencyClick(currency.currency)
                     },
                 )
             }
@@ -251,6 +259,7 @@ private fun CurrencyListContentPreview() {
                 ),
             ),
             onIntent = {},
+            onCurrencyClick = {},
         )
     }
 }

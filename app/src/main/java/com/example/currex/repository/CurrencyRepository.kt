@@ -105,8 +105,10 @@ class CurrencyRepository @Inject constructor(
         )
         val cacheIsEmpty = type == SyncResourceType.CURRENCY_LIST &&
                 currencyDao.countCurrencies() == 0
+        val detailBanksCacheIsEmpty = type == SyncResourceType.CURRENCY_DETAIL &&
+                currencyDetailDao.countBanksByCurrencyId(key) == 0
 
-        if (cacheIsEmpty || shouldUpdate(lastTimeSynced?.lastSuccessfulSyncAt)) {
+        if (cacheIsEmpty || detailBanksCacheIsEmpty || shouldUpdate(lastTimeSynced?.lastSuccessfulSyncAt)) {
         Log.d("update", "updated $key")
             when(type){
                 SyncResourceType.CURRENCY_LIST->{

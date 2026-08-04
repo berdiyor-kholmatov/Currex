@@ -19,7 +19,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -27,26 +26,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.currex.domain.models.Currency
 import com.example.currex.ui.theme.AppTheme
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.Flow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CurrencyList(
-    effect: Flow<CurrencyListEffect>,
     state: CurrencyListState,
     onIntent: (CurrencyListIntent) -> Unit,
     onCurrencyClick: (currency: String) -> Unit,
 ) {
-    LaunchedEffect(Unit) {
-        effect.collect {
-            when (it) {
-                is CurrencyListEffect.NavigateToCurrencyDetail -> {
-                    onCurrencyClick(it.currency)
-                }
-            }
-        }
-    }
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -95,7 +82,8 @@ fun CurrencyList(
                     CurrencyListContent(
                         modifier = Modifier,
                         state = state,
-                        onIntent = onIntent
+                        onIntent = onIntent,
+                        onCurrencyClick = onCurrencyClick,
                     )
                 }
             }
@@ -248,7 +236,6 @@ private fun CurrencyListEmpty(
 private fun CurrencyListPreview() {
     AppTheme {
         CurrencyList(
-            effect = emptyFlow(),
             state = CurrencyListState(
                 currencies = listOf(
                     Currency(

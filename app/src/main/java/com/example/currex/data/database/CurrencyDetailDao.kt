@@ -24,6 +24,9 @@ interface CurrencyDetailDao {
     @Query("DELETE FROM bank_exchange_offers WHERE currencyId = :currencyId")
     suspend fun deleteBanksByCurrencyId(currencyId: String)
 
+    @Query("SELECT COUNT(*) FROM bank_exchange_offers WHERE currencyId = :currencyId")
+    suspend fun countBanksByCurrencyId(currencyId: String): Int
+
     @Transaction
     @Query("SELECT * FROM currencies WHERE currencyId = :currencyId")
     fun observeById(currencyId: String): Flow<CurrencyDetailsRelation>

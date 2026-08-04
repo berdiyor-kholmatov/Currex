@@ -9,6 +9,7 @@ import com.example.currex.data.network.models.CurrencyDetailsDTO
 import com.example.currex.data.network.models.CurrencyListDTO
 import com.example.currex.data.network.models.GoldDTO
 import com.example.currex.data.network.models.TopBankExchangeRateDTO
+import com.example.currex.data.network.models.TopBankExchangeRateListDTO
 import io.ktor.util.reflect.typeInfo
 import javax.inject.Inject
 import kotlin.collections.emptyMap
@@ -78,13 +79,14 @@ class NetworkSource @Inject constructor(
             }
 
 
-            val topBanks = networkClient.get<TopBankExchangeRateDTO>(
+            val topBanks = networkClient.get<TopBankExchangeRateListDTO>(
                 url = "https://currency.nanosoft.uz/api/v1/mobile/top-banks?currencies=${currencies}",
                 headers = emptyMap(),
-                typeInfo = typeInfo<TopBankExchangeRateDTO>()
+                typeInfo = typeInfo<TopBankExchangeRateListDTO>()
             )
 
-            return topBanks
+            return topBanks.items.firstOrNull()
+                ?: TopBankExchangeRateDTO()
 
         } catch (e: Exception) {
             Log.e("net", "Error: ${e.message}", e)

@@ -1,8 +1,10 @@
 package com.example.currex.ui.main.currencylist
 
 import com.example.currex.domain.models.Currency
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
-data class CurrencyListState(
+data class CurrencyListState @OptIn(ExperimentalTime::class) constructor(
     val currencies: List<Currency> = emptyList(),
     val searchQuery: String = "",
     val isLoading: Boolean = false,

@@ -35,7 +35,6 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
                         val viewModel: CurrencyListViewModel = hiltViewModel()
                         val state by viewModel.state.collectAsStateWithLifecycle()
                         CurrencyList(
-                            effect = viewModel.effect,
                             state = state,
                             onIntent = viewModel::onIntent,
                             onCurrencyClick = { currency ->

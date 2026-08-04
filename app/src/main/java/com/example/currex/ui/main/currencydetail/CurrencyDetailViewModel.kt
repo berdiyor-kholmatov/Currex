@@ -2,6 +2,7 @@ package com.example.currex.ui.main.currencydetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.currex.repository.BankRepositoryInterface
 import com.example.currex.repository.CurrencyRepositoryInterface
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -16,6 +17,7 @@ import javax.inject.Inject
 @HiltViewModel(assistedFactory = CurrencyDetailViewModel.Factory::class)
 class CurrencyDetailViewModel @AssistedInject constructor(
     private val repository: CurrencyRepositoryInterface,
+    private val bankRepository: BankRepositoryInterface,
     @Assisted val currency: String,
 ) : ViewModel() {
 
@@ -24,8 +26,7 @@ class CurrencyDetailViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch {
-//            repository.observeCurrencyDetail(currency).collect {currencyDetail ->
-            repository.observeCurrencyDetail("USD").collect {currencyDetail ->
+            repository.observeCurrencyDetail(currency).collect {currencyDetail ->
                 _state.update {state ->
                     state.copy(
                         currency = currencyDetail.currency,
@@ -33,6 +34,12 @@ class CurrencyDetailViewModel @AssistedInject constructor(
                         banks = currencyDetail.banks
                     )
                 }
+            }
+        }
+        viewModelScope.launch {
+            val topBankExchangeRate = bankRepository.getTopBanks(listOf(currency))
+            _state.update { state ->
+                state.copy(topBankExchangeRate = topBankExchangeRate)
             }
         }
     }
