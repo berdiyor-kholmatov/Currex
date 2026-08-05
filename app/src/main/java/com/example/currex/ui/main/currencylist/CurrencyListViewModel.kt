@@ -75,7 +75,7 @@ class CurrencyListViewModel @Inject constructor(
                 state.copy(isLoading = true, errorMessage = null)
             }
             runCatching {
-                repository.refreshCurrencyManual()
+                repository.refreshCurrencyListManual()
             }.onFailure { throwable ->
                 _state.update { state ->
                     state.copy(errorMessage = throwable.message ?: "Something went wrong")

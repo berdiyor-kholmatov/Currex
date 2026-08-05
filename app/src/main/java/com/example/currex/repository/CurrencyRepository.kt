@@ -217,7 +217,7 @@ class CurrencyRepository @Inject constructor(
         }
     }
 
-    override suspend fun refreshCurrencyManual() {
+    override suspend fun refreshCurrencyListManual() {
         syncCurrencyList()
     }
 }
