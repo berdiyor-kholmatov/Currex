@@ -10,6 +10,7 @@ data class CurrencyListState @OptIn(ExperimentalTime::class) constructor(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val refreshing: Boolean = false,
+    val lastRefresh: java.time.Instant? = null,
 ) {
     val filteredCurrencies: List<Currency>
         get() {

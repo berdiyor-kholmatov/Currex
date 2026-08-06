@@ -52,10 +52,14 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
                             }
                         )
                         val state by viewModel.state.collectAsStateWithLifecycle()
-
+                        val effect = viewModel.effect
                         CurrencyDetail(
                             state = state,
-                            onIntent = viewModel::onIntent
+                            effect = effect,
+                            onIntent = viewModel::onIntent,
+                            onNavigateBack = {
+                                navigator.goBack()
+                            }
                         )
                     }
                 }

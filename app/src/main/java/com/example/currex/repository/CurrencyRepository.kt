@@ -67,6 +67,11 @@ class CurrencyRepository @Inject constructor(
         }
     }
 
+    override fun observeLastSyncTime(): Flow<Instant?> {
+        return syncMetadataDao.observe(SyncResourceType.CURRENCY_LIST, "ALL")
+            .map { it?.lastSuccessfulSyncAt }
+    }
+
     override fun observeCurrencyDetail(
         currency: String,
         range: String

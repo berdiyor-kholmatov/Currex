@@ -7,6 +7,8 @@ import com.example.currex.data.database.models.SyncMetadataEntity
 import com.example.currex.data.database.models.SyncResourceType
 
 
+import kotlinx.coroutines.flow.Flow
+
 @Dao
 interface SyncMetadataDao {
 
@@ -26,16 +28,16 @@ interface SyncMetadataDao {
         key: String
     ): SyncMetadataEntity?
 
-//    @Query(
-//        """
-//        SELECT * FROM sync_metadata
-//        WHERE resourceType = :type
-//        AND resourceKey = :key
-//        LIMIT 1
-//        """
-//    )
-//    fun observe(
-//        type: SyncResourceType,
-//        key: String
-//    ): Flow<SyncMetadataEntity?>
+    @Query(
+        """
+        SELECT * FROM sync_metadata
+        WHERE resourceType = :type
+        AND resourceKey = :key
+        LIMIT 1
+        """
+    )
+    fun observe(
+        type: SyncResourceType,
+        key: String
+    ): Flow<SyncMetadataEntity?>
 }

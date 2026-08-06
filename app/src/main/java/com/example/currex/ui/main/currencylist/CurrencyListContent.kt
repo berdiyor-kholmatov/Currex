@@ -51,7 +51,20 @@ fun CurrencyListContent(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-
+                state.lastRefresh?.let { lastRefresh ->
+                    val formatter = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")
+                        .withZone(java.time.ZoneId.systemDefault())
+                    val text = formatter.format(lastRefresh)
+                    Text(
+                        text = "Last refreshed: $text",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 4.dp),
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
             items(
                 items = state.filteredCurrencies,

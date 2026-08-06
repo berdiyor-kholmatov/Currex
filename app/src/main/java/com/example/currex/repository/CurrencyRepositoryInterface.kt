@@ -10,6 +10,8 @@ interface CurrencyRepositoryInterface {
 
     fun observeCurrencies(): Flow<List<Currency>>
 
+    fun observeLastSyncTime(): Flow<java.time.Instant?>
+
     fun observeCurrencyDetail(
         currency: String,
         range: String = RangeTypes.oneWeek

@@ -30,6 +30,13 @@ class CurrencyListViewModel @Inject constructor(
             }
 
         }
+        viewModelScope.launch {
+            repository.observeLastSyncTime().collect { lastRefresh ->
+                _state.update {
+                    it.copy(lastRefresh = lastRefresh)
+                }
+            }
+        }
         refresh()
     }
 

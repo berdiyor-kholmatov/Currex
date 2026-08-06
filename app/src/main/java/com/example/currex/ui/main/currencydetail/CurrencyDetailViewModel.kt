@@ -8,7 +8,9 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -23,6 +25,9 @@ class CurrencyDetailViewModel @AssistedInject constructor(
 
     private val _state = MutableStateFlow<CurrencyDetailState>(CurrencyDetailState())
     val state = _state.asStateFlow()
+
+    private val _effect = MutableSharedFlow<CurrencyDetailEffect>()
+    val effect = _effect.asSharedFlow()
 
     init {
         viewModelScope.launch {
@@ -45,7 +50,13 @@ class CurrencyDetailViewModel @AssistedInject constructor(
     }
 
     fun onIntent(intent: CurrencyDetailIntent) {
-
+        when(intent){
+            CurrencyDetailIntent.PressedBack -> {
+                viewModelScope.launch {_effect.emit(CurrencyDetailEffect.NavigateBack)}
+            }
+            CurrencyDetailIntent.PressedRefresh -> TODO()
+            CurrencyDetailIntent.RetryPressed -> TODO()
+        }
     }
 
     @AssistedFactory
