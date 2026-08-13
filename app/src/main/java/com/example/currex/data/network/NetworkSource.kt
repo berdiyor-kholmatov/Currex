@@ -2,7 +2,9 @@ package com.example.currex.data.network
 
 import android.util.Log
 import com.example.currex.data.network.models.BankAtmDTO
+import com.example.currex.data.network.models.BankAtmListDTO
 import com.example.currex.data.network.models.BankBranchDTO
+import com.example.currex.data.network.models.BankBranchListDTO
 import com.example.currex.data.network.models.CurrencyChartDTO
 import com.example.currex.data.network.models.CurrencyDTO
 import com.example.currex.data.network.models.CurrencyDetailsDTO
@@ -119,12 +121,12 @@ class NetworkSource @Inject constructor(
         offset: Int
     ): List<BankBranchDTO> {
         try {
-            return networkClient.get(
+            return networkClient.get<BankBranchListDTO>(
                 url = "https://currency.nanosoft.uz/api/v1/mobile/branches" +
                     "?region=$region&bank=$bank&limit=$limit&offset=$offset",
                 headers = emptyMap(),
-                typeInfo = typeInfo<List<BankBranchDTO>>()
-            )
+                typeInfo = typeInfo<BankBranchListDTO>()
+            ).items
         } catch (e: Exception) {
             Log.e("net", "Error: ${e.message}", e)
         }
@@ -138,12 +140,12 @@ class NetworkSource @Inject constructor(
         limit: Int
     ): List<BankBranchDTO> {
         try {
-            return networkClient.get(
+            return networkClient.get<BankBranchListDTO>(
                 url = "https://currency.nanosoft.uz/api/v1/mobile/branches/nearest" +
                     "?lat=$latitude&lng=$longitude&limit=$limit",
                 headers = emptyMap(),
-                typeInfo = typeInfo<List<BankBranchDTO>>()
-            )
+                typeInfo = typeInfo<BankBranchListDTO>()
+            ).items
         } catch (e: Exception) {
             Log.e("net", "Error: ${e.message}", e)
         }
@@ -152,11 +154,11 @@ class NetworkSource @Inject constructor(
 
     override suspend fun getBranchesById(bankId: Int): List<BankBranchDTO> {
         try {
-            return networkClient.get(
+            return networkClient.get<BankBranchListDTO>(
                 url = "https://currency.nanosoft.uz/api/v1/mobile/banks/$bankId/branches",
                 headers = emptyMap(),
-                typeInfo = typeInfo<List<BankBranchDTO>>()
-            )
+                typeInfo = typeInfo<BankBranchListDTO>()
+            ).items
         } catch (e: Exception) {
             Log.e("net", "Error: ${e.message}", e)
         }
@@ -165,12 +167,12 @@ class NetworkSource @Inject constructor(
 
     override suspend fun getAtms(limit: Int, offset: Int): List<BankAtmDTO> {
         try {
-            return networkClient.get(
+            return networkClient.get<BankAtmListDTO>(
                 url = "https://currency.nanosoft.uz/api/v1/mobile/atms" +
                     "?limit=$limit&offset=$offset",
                 headers = emptyMap(),
-                typeInfo = typeInfo<List<BankAtmDTO>>()
-            )
+                typeInfo = typeInfo<BankAtmListDTO>()
+            ).items
         } catch (e: Exception) {
             Log.e("net", "Error: ${e.message}", e)
         }
@@ -183,12 +185,12 @@ class NetworkSource @Inject constructor(
         limit: Int
     ): List<BankAtmDTO> {
         try {
-            return networkClient.get(
+            return networkClient.get<BankAtmListDTO>(
                 url = "https://currency.nanosoft.uz/api/v1/mobile/atms/nearest" +
                     "?lat=$latitude&lng=$longitude&limit=$limit",
                 headers = emptyMap(),
-                typeInfo = typeInfo<List<BankAtmDTO>>()
-            )
+                typeInfo = typeInfo<BankAtmListDTO>()
+            ).items
         } catch (e: Exception) {
             Log.e("net", "Error: ${e.message}", e)
         }
@@ -197,11 +199,11 @@ class NetworkSource @Inject constructor(
 
     override suspend fun getAtmsByBankId(bankId: Int): List<BankAtmDTO> {
         try {
-            return networkClient.get(
+            return networkClient.get<BankAtmListDTO>(
                 url = "https://currency.nanosoft.uz/api/v1/mobile/banks/$bankId/atms",
                 headers = emptyMap(),
-                typeInfo = typeInfo<List<BankAtmDTO>>()
-            )
+                typeInfo = typeInfo<BankAtmListDTO>()
+            ).items
         } catch (e: Exception) {
             Log.e("net", "Error: ${e.message}", e)
         }

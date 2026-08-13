@@ -33,9 +33,10 @@ fun CurrencyList(
     state: CurrencyListState,
     onIntent: (CurrencyListIntent) -> Unit,
     onCurrencyClick: (currency: String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CurrencyListTopBar(

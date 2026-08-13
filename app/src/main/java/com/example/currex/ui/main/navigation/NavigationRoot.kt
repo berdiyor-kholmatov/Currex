@@ -1,7 +1,16 @@
 package com.example.currex.ui.main.navigation
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -10,11 +19,16 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.currex.ui.main.atms.AtmsIntent
+import com.example.currex.ui.main.atms.AtmsViewModel
+import com.example.currex.ui.main.banks.BanksListViewModel
 import com.example.currex.ui.main.currencydetail.CurrencyDetail
 import com.example.currex.ui.main.currencydetail.CurrencyDetailViewModel
 import com.example.currex.ui.main.currencylist.CurrencyList
 import com.example.currex.ui.main.currencylist.CurrencyListViewModel
+import com.example.currex.ui.main.locations.LocationsScreen
 import kotlin.collections.listOf
+import kotlinx.coroutines.launch
 
 @Composable
 fun NavigationRoot(modifier: Modifier = Modifier) {
@@ -32,14 +46,11 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
             when (key) {
                 is Route.CurrencyList -> {
                     NavEntry(key = key){
-                        val viewModel: CurrencyListViewModel = hiltViewModel()
-                        val state by viewModel.state.collectAsStateWithLifecycle()
-                        CurrencyList(
-                            state = state,
-                            onIntent = viewModel::onIntent,
+                        MainTabs(
                             onCurrencyClick = { currency ->
                                 navigator.navigateTo(Route.CurrencyDetail(currency))
-                            }
+                            },
+                            modifier = modifier,
                         )
 
                     }
@@ -65,12 +76,25 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
                 }
                 is Route.BankList -> {
                     NavEntry(key = key){
-
+                        MainTabs(
+                            initialPage = 1,
+                            onCurrencyClick = { currency ->
+                                navigator.navigateTo(Route.CurrencyDetail(currency))
+                            },
+                            modifier = modifier,
+                        )
                     }
                 }
                 is Route.ATMList -> {
                     NavEntry(key = key){
-
+                        MainTabs(
+                            initialPage = 1,
+                            initialBankId = null,
+                            onCurrencyClick = { currency ->
+                                navigator.navigateTo(Route.CurrencyDetail(currency))
+                            },
+                            modifier = modifier,
+                        )
                     }
                 }
                 else -> TODO()
@@ -82,4 +106,82 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
 
 
 
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MainTabs(
+    onCurrencyClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    initialPage: Int = 0,
+    initialBankId: Int? = null,
+) {
+    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { 2 })
+    val scope = rememberCoroutineScope()
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = pagerState.currentPage == 0,
+                    onClick = {
+                        scope.launch {
+                            pagerState.animateScrollToPage(0)
+                        }
+                    },
+                    label = { Text(text = "Currencies") },
+                    icon = { Text(text = "FX") },
+                )
+                NavigationBarItem(
+                    selected = pagerState.currentPage == 1,
+                    onClick = {
+                        scope.launch {
+                            pagerState.animateScrollToPage(1)
+                        }
+                    },
+                    label = { Text(text = "Locations") },
+                    icon = { Text(text = "ATM") },
+                )
+            }
+        },
+    ) { paddingValues ->
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.padding(paddingValues),
+        ) { page ->
+            when (page) {
+                0 -> {
+                    val viewModel: CurrencyListViewModel = hiltViewModel()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    CurrencyList(
+                        state = state,
+                        onIntent = viewModel::onIntent,
+                        onCurrencyClick = onCurrencyClick,
+                    )
+                }
+
+                1 -> {
+                    val banksViewModel: BanksListViewModel = hiltViewModel()
+                    val banksState by banksViewModel.state.collectAsStateWithLifecycle()
+                    val atmsViewModel: AtmsViewModel = hiltViewModel()
+                    val atmsState by atmsViewModel.state.collectAsStateWithLifecycle()
+
+                    initialBankId?.let { bankId ->
+                        atmsViewModel.onIntent(AtmsIntent.BankChanged(bankId))
+                    }
+
+                    LocationsScreen(
+                        banksState = banksState,
+                        banksEffect = banksViewModel.effect,
+                        onBanksIntent = banksViewModel::onIntent,
+                        atmsState = atmsState,
+                        atmsEffect = atmsViewModel.effect,
+                        onAtmsIntent = atmsViewModel::onIntent,
+                    )
+                }
+            }
+        }
+    }
 }
