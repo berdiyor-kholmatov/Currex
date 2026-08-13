@@ -10,6 +10,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -26,6 +27,8 @@ import com.example.currex.ui.main.currencydetail.CurrencyDetail
 import com.example.currex.ui.main.currencydetail.CurrencyDetailViewModel
 import com.example.currex.ui.main.currencylist.CurrencyList
 import com.example.currex.ui.main.currencylist.CurrencyListViewModel
+import com.example.currex.ui.main.gold.GoldScreen
+import com.example.currex.ui.main.gold.GoldViewModel
 import com.example.currex.ui.main.locations.LocationsScreen
 import kotlin.collections.listOf
 import kotlinx.coroutines.launch
@@ -116,7 +119,7 @@ private fun MainTabs(
     initialPage: Int = 0,
     initialBankId: Int? = null,
 ) {
-    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { 2 })
+    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { 3 })
     val scope = rememberCoroutineScope()
 
     Scaffold(
@@ -144,6 +147,16 @@ private fun MainTabs(
                     label = { Text(text = "Locations") },
                     icon = { Text(text = "ATM") },
                 )
+                NavigationBarItem(
+                    selected = pagerState.currentPage == 2,
+                    onClick = {
+                        scope.launch {
+                            pagerState.animateScrollToPage(2)
+                        }
+                    },
+                    label = { Text(text = "Gold") },
+                    icon = { Text(text = "Au") },
+                )
             }
         },
     ) { paddingValues ->
@@ -168,8 +181,10 @@ private fun MainTabs(
                     val atmsViewModel: AtmsViewModel = hiltViewModel()
                     val atmsState by atmsViewModel.state.collectAsStateWithLifecycle()
 
-                    initialBankId?.let { bankId ->
-                        atmsViewModel.onIntent(AtmsIntent.BankChanged(bankId))
+                    LaunchedEffect(initialBankId) {
+                        initialBankId?.let { bankId ->
+                            atmsViewModel.onIntent(AtmsIntent.BankChanged(bankId))
+                        }
                     }
 
                     LocationsScreen(
@@ -179,6 +194,15 @@ private fun MainTabs(
                         atmsState = atmsState,
                         atmsEffect = atmsViewModel.effect,
                         onAtmsIntent = atmsViewModel::onIntent,
+                    )
+                }
+
+                2 -> {
+                    val viewModel: GoldViewModel = hiltViewModel()
+                    val state by viewModel.state.collectAsStateWithLifecycle()
+                    GoldScreen(
+                        state = state,
+                        onIntent = viewModel::onIntent,
                     )
                 }
             }

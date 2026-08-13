@@ -5,12 +5,13 @@ import com.example.currex.domain.models.Currency
 import com.example.currex.domain.models.CurrencyChart
 import com.example.currex.domain.models.CurrencyDetails
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 
 interface CurrencyRepositoryInterface {
 
     fun observeCurrencies(): Flow<List<Currency>>
 
-    fun observeLastSyncTime(): Flow<java.time.Instant?>
+    fun observeLastSyncTime(): Flow<Instant?>
 
     fun observeCurrencyDetail(
         currency: String,
@@ -21,8 +22,6 @@ interface CurrencyRepositoryInterface {
         currency: String,
         range: String = RangeTypes.oneWeek
     ): CurrencyChart
-
-    suspend fun getCurrencies(): List<Currency>
 
     suspend fun refreshCurrencyList()
     suspend fun refreshCurrencyListManual()

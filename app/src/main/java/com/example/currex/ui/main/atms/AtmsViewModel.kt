@@ -23,10 +23,6 @@ class AtmsViewModel @Inject constructor(
     private val _effect = MutableSharedFlow<AtmsEffect>()
     val effect = _effect.asSharedFlow()
 
-    init {
-        loadAtms()
-    }
-
     fun onIntent(intent: AtmsIntent) {
         when (intent) {
             is AtmsIntent.SearchChanged -> {
@@ -35,7 +31,7 @@ class AtmsViewModel @Inject constructor(
 
             is AtmsIntent.BankChanged -> {
                 _state.update { state -> state.copy(selectedBankId = intent.bankId) }
-                loadAtms()
+                loadNearestAtms()
             }
 
             is AtmsIntent.AtmPressed -> {
@@ -44,19 +40,59 @@ class AtmsViewModel @Inject constructor(
                 }
             }
 
+            is AtmsIntent.LoadNearest -> {
+                _state.update { state ->
+                    state.copy(latitude = intent.latitude, longitude = intent.longitude)
+                }
+                loadNearestAtms()
+            }
+
+            is AtmsIntent.LocationError -> {
+                _state.update { state ->
+                    state.copy(
+                        isLoading = false,
+                        refreshing = false,
+                        errorMessage = intent.message
+                    )
+                }
+            }
+
+            AtmsIntent.LocationLoading -> {
+                _state.update { state ->
+                    state.copy(
+                        isLoading = true,
+                        refreshing = false,
+                        errorMessage = null
+                    )
+                }
+            }
+
             AtmsIntent.RefreshPressed,
             AtmsIntent.RetryPressed -> {
-                loadAtms()
+                loadNearestAtms()
             }
 
             AtmsIntent.RefreshPulled -> {
-                loadAtms(refreshing = true)
+                loadNearestAtms(refreshing = true)
             }
         }
     }
 
-    private fun loadAtms(refreshing: Boolean = false) {
+    private fun loadNearestAtms(refreshing: Boolean = false) {
         viewModelScope.launch {
+            val latitude = _state.value.latitude
+            val longitude = _state.value.longitude
+            if (latitude == null || longitude == null) {
+                _state.update { state ->
+                    state.copy(
+                        isLoading = false,
+                        refreshing = false,
+                        errorMessage = "Allow location access to show nearest ATMs."
+                    )
+                }
+                return@launch
+            }
+
             _state.update { state ->
                 state.copy(
                     isLoading = !refreshing,
@@ -67,11 +103,8 @@ class AtmsViewModel @Inject constructor(
 
             runCatching {
                 val bankId = _state.value.selectedBankId
-                if (bankId == null) {
-                    repository.getAtms()
-                } else {
-                    repository.getAtmsByBankId(bankId)
-                }
+                repository.getAtmsNearest(latitude, longitude, limit = NEAREST_ATM_LIMIT)
+                    .filter { atm -> bankId == null || atm.bankId == bankId }
             }.onSuccess { atms ->
                 _state.update { state ->
                     state.copy(
@@ -92,5 +125,9 @@ class AtmsViewModel @Inject constructor(
                 _effect.emit(AtmsEffect.ShowMessage(message))
             }
         }
+    }
+
+    private companion object {
+        const val NEAREST_ATM_LIMIT = 20
     }
 }

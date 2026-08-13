@@ -23,10 +23,6 @@ class BanksListViewModel @Inject constructor(
     private val _effect = MutableSharedFlow<BanksListEffect>()
     val effect = _effect.asSharedFlow()
 
-    init {
-        loadBanks()
-    }
-
     fun onIntent(intent: BanksListIntent) {
         when (intent) {
             is BanksListIntent.SearchChanged -> {
@@ -35,12 +31,12 @@ class BanksListViewModel @Inject constructor(
 
             is BanksListIntent.RegionChanged -> {
                 _state.update { state -> state.copy(selectedRegion = intent.region) }
-                loadBanks()
+                loadNearestBanks()
             }
 
             is BanksListIntent.BankChanged -> {
                 _state.update { state -> state.copy(selectedBank = intent.bank) }
-                loadBanks()
+                loadNearestBanks()
             }
 
             is BanksListIntent.BankPressed -> {
@@ -49,19 +45,59 @@ class BanksListViewModel @Inject constructor(
                 }
             }
 
+            is BanksListIntent.LoadNearest -> {
+                _state.update { state ->
+                    state.copy(latitude = intent.latitude, longitude = intent.longitude)
+                }
+                loadNearestBanks()
+            }
+
+            is BanksListIntent.LocationError -> {
+                _state.update { state ->
+                    state.copy(
+                        isLoading = false,
+                        refreshing = false,
+                        errorMessage = intent.message
+                    )
+                }
+            }
+
+            BanksListIntent.LocationLoading -> {
+                _state.update { state ->
+                    state.copy(
+                        isLoading = true,
+                        refreshing = false,
+                        errorMessage = null
+                    )
+                }
+            }
+
             BanksListIntent.RefreshPressed,
             BanksListIntent.RetryPressed -> {
-                loadBanks()
+                loadNearestBanks()
             }
 
             BanksListIntent.RefreshPulled -> {
-                loadBanks(refreshing = true)
+                loadNearestBanks(refreshing = true)
             }
         }
     }
 
-    private fun loadBanks(refreshing: Boolean = false) {
+    private fun loadNearestBanks(refreshing: Boolean = false) {
         viewModelScope.launch {
+            val latitude = _state.value.latitude
+            val longitude = _state.value.longitude
+            if (latitude == null || longitude == null) {
+                _state.update { state ->
+                    state.copy(
+                        isLoading = false,
+                        refreshing = false,
+                        errorMessage = "Allow location access to show nearest banks."
+                    )
+                }
+                return@launch
+            }
+
             _state.update { state ->
                 state.copy(
                     isLoading = !refreshing,
@@ -71,15 +107,19 @@ class BanksListViewModel @Inject constructor(
             }
 
             runCatching {
-                val currentState = _state.value
-                repository.getBranches(
-                    region = currentState.selectedRegion,
-                    bank = currentState.selectedBank
-                )
+                repository.getNearestBranches(latitude, longitude, limit = NEAREST_BANK_LIMIT)
             }.onSuccess { banks ->
+                val currentState = _state.value
+                val filteredBanks = banks.filter { bank ->
+                    val regionMatches = currentState.selectedRegion.isBlank() ||
+                        bank.region.contains(currentState.selectedRegion, ignoreCase = true)
+                    val bankMatches = currentState.selectedBank.isBlank() ||
+                        bank.bankName.contains(currentState.selectedBank, ignoreCase = true)
+                    regionMatches && bankMatches
+                }
                 _state.update { state ->
                     state.copy(
-                        banks = banks,
+                        banks = filteredBanks,
                         isLoading = false,
                         refreshing = false
                     )
@@ -96,5 +136,9 @@ class BanksListViewModel @Inject constructor(
                 _effect.emit(BanksListEffect.ShowMessage(message))
             }
         }
+    }
+
+    private companion object {
+        const val NEAREST_BANK_LIMIT = 20
     }
 }

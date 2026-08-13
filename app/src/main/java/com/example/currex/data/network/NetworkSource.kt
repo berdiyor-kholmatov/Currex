@@ -58,7 +58,7 @@ class NetworkSource @Inject constructor(
             val chart = networkClient.get<CurrencyChartDTO>(
                 url = "https://currency.nanosoft.uz/api/v1/mobile/currencies/${currency}/chart?range=${range}",
                 headers = emptyMap(),
-                typeInfo = typeInfo<CurrencyDetailsDTO>()
+                typeInfo = typeInfo<CurrencyChartDTO>()
             )
 
             return chart
@@ -100,6 +100,9 @@ class NetworkSource @Inject constructor(
     override suspend fun getGoldInfo() : List<GoldDTO>{
 //        https://currency.nanosoft.uz/api/v1/mobile/gold
         try {
+            // If the API sends a list at root, this is correct.
+            // If it sends { "items": [...] }, we would need a GoldListDTO.
+            // User says "probably api is sending list", so assuming array at root.
             val gold = networkClient.get<List<GoldDTO>>(
                 url = "https://currency.nanosoft.uz/api/v1/mobile/gold",
                 headers = emptyMap(),
@@ -139,17 +142,17 @@ class NetworkSource @Inject constructor(
         longitude: Double,
         limit: Int
     ): List<BankBranchDTO> {
-        try {
-            return networkClient.get<BankBranchListDTO>(
-                url = "https://currency.nanosoft.uz/api/v1/mobile/branches/nearest" +
-                    "?lat=$latitude&lng=$longitude&limit=$limit",
-                headers = emptyMap(),
-                typeInfo = typeInfo<BankBranchListDTO>()
-            ).items
-        } catch (e: Exception) {
-            Log.e("net", "Error: ${e.message}", e)
-        }
-        return emptyList()
+        val url = "https://currency.nanosoft.uz/api/v1/mobile/branches/nearest" +
+            "?lat=$latitude&lng=$longitude&limit=$limit"
+
+        val branches = networkClient.get<BankBranchListDTO>(
+            url = url,
+            headers = emptyMap(),
+            typeInfo = typeInfo<BankBranchListDTO>()
+        ).items
+
+        Log.d("net", "Nearest branches: ${branches.size} from $url")
+        return branches
     }
 
     override suspend fun getBranchesById(bankId: Int): List<BankBranchDTO> {
@@ -184,17 +187,17 @@ class NetworkSource @Inject constructor(
         longitude: Double,
         limit: Int
     ): List<BankAtmDTO> {
-        try {
-            return networkClient.get<BankAtmListDTO>(
-                url = "https://currency.nanosoft.uz/api/v1/mobile/atms/nearest" +
-                    "?lat=$latitude&lng=$longitude&limit=$limit",
-                headers = emptyMap(),
-                typeInfo = typeInfo<BankAtmListDTO>()
-            ).items
-        } catch (e: Exception) {
-            Log.e("net", "Error: ${e.message}", e)
-        }
-        return emptyList()
+        val url = "https://currency.nanosoft.uz/api/v1/mobile/atms/nearest" +
+            "?lat=$latitude&lng=$longitude&limit=$limit"
+
+        val atms = networkClient.get<BankAtmListDTO>(
+            url = url,
+            headers = emptyMap(),
+            typeInfo = typeInfo<BankAtmListDTO>()
+        ).items
+
+        Log.d("net", "Nearest ATMs: ${atms.size} from $url")
+        return atms
     }
 
     override suspend fun getAtmsByBankId(bankId: Int): List<BankAtmDTO> {

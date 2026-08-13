@@ -49,15 +49,7 @@ class CurrencyListViewModel @Inject constructor(
             }
 
             is CurrencyListIntent.RefreshPulled -> {
-                viewModelScope.launch {
-                    _state.update { state ->
-                        state.copy(refreshing = true)
-                    }
-                    refreshOnce()
-                    _state.update { state ->
-                        state.copy(refreshing = false)
-                    }
-                }
+                refreshOnce()
             }
 
             CurrencyListIntent.RefreshPressed,

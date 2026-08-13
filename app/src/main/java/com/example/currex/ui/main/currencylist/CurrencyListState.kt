@@ -1,16 +1,14 @@
 package com.example.currex.ui.main.currencylist
 
 import com.example.currex.domain.models.Currency
-import kotlin.time.ExperimentalTime
-import kotlin.time.Instant
+import java.time.Instant
 
-data class CurrencyListState @OptIn(ExperimentalTime::class) constructor(
+data class CurrencyListState(
     val currencies: List<Currency> = emptyList(),
     val searchQuery: String = "",
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val refreshing: Boolean = false,
-    val lastRefresh: java.time.Instant? = null,
+    val lastRefresh: Instant? = null,
 ) {
     val filteredCurrencies: List<Currency>
         get() {

@@ -18,9 +18,6 @@ interface CurrencyDetailDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBanks(banks: List<BankExchangeOfferEntity>)
 
-    @Query("DELETE FROM bank_exchange_offers")
-    suspend fun deleteAllBanks()
-
     @Query("DELETE FROM bank_exchange_offers WHERE currencyId = :currencyId")
     suspend fun deleteBanksByCurrencyId(currencyId: String)
 

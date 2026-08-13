@@ -7,6 +7,8 @@ data class BanksListState(
     val searchQuery: String = "",
     val selectedRegion: String = "",
     val selectedBank: String = "",
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val refreshing: Boolean = false,
@@ -14,7 +16,7 @@ data class BanksListState(
     val filteredBanks: List<BankBranch>
         get() {
             val query = searchQuery.trim()
-            if (query.isEmpty()) return banks
+            if (query.isEmpty()) return banks.sortedByDistance()
 
             return banks.filter { bank ->
                 bank.bankName.contains(query, ignoreCase = true) ||
@@ -24,6 +26,16 @@ data class BanksListState(
                     bank.city.contains(query, ignoreCase = true) ||
                     bank.district.contains(query, ignoreCase = true) ||
                     bank.code.contains(query, ignoreCase = true)
-            }
+            }.sortedByDistance()
         }
+}
+
+private fun List<BankBranch>.sortedByDistance(): List<BankBranch> {
+    return sortedWith(
+        compareBy<BankBranch> { bank ->
+            bank.distanceKm.takeIf { it > 0.0 } ?: Double.MAX_VALUE
+        }.thenBy { bank ->
+            bank.bankName.ifBlank { bank.name }
+        }
+    )
 }
